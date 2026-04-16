@@ -6,6 +6,21 @@
   <link rel="stylesheet" href="unir.css">
 </head>
 <body>
+  <!-- Imagen inicial del caballo -->
+  <div id="caballoOverlay" class="caballo-overlay">
+    <img src="caballo.png" alt="Caballo" class="caballo-image">
+    <button id="cerrarCaballo" class="cerrar-caballo">×</button>
+    <div class="unir-pdf-link">
+      <span>HAZ CLICK AQUI PARA UNIR EL PDF</span>
+    </div>
+  </div>
+
+  <!-- Audio de galope -->
+  <audio id="galopeAudio" autoplay loop>
+    <source src="galope.wav" type="audio/wav">
+    Tu navegador no soporta el elemento de audio.
+  </audio>
+
   <div class="container">
     <div class="card">
       <header class="card-header">

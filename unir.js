@@ -206,3 +206,36 @@ function escapeHtml(text) {
   };
   return String(text).replace(/[&<>"']/g, (char) => map[char]);
 }
+
+// Funcionalidad del overlay del caballo
+document.addEventListener("DOMContentLoaded", () => {
+  const caballoOverlay = document.getElementById("caballoOverlay");
+  const cerrarCaballo = document.getElementById("cerrarCaballo");
+  const unirPdfLink = document.querySelector(".unir-pdf-link");
+  const galopeAudio = document.getElementById("galopeAudio");
+
+  // Función para cerrar el overlay
+  const cerrarOverlay = () => {
+    caballoOverlay.style.display = "none";
+    galopeAudio.pause();
+  };
+
+  // Cerrar overlay al hacer clic en el botón X
+  cerrarCaballo.addEventListener("click", cerrarOverlay);
+
+  // Cerrar overlay al hacer clic en la frase "HAZ CLICK AQUI PARA UNIR EL PDF"
+  unirPdfLink.addEventListener("click", cerrarOverlay);
+
+  // También permitir cerrar haciendo clic fuera de la imagen
+  caballoOverlay.addEventListener("click", (event) => {
+    if (event.target === caballoOverlay) {
+      cerrarOverlay();
+    }
+  });
+
+  // Iniciar reproducción del audio (algunos navegadores requieren interacción del usuario)
+  // El audio ya tiene autoplay, pero por si acaso
+  galopeAudio.play().catch(error => {
+    console.log("Audio autoplay bloqueado por el navegador:", error);
+  });
+});
