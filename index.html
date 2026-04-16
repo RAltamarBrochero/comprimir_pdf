@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Unir PDF</title>
+  <link rel="stylesheet" href="unir.css">
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <header class="card-header">
+        <h1>Unir PDF</h1>
+        <p>Selecciona tus archivos PDF y únelos en uno solo.</p>
+      </header>
+
+      <div class="upload-area">
+        <label for="pdfFiles" class="file-label">Seleccionar archivos PDF</label>
+        <input type="file" id="pdfFiles" accept="application/pdf" multiple>
+      </div>
+
+      <div id="fileList" class="file-list">
+        <p class="empty">No hay archivos seleccionados.</p>
+      </div>
+
+      <div class="actions">
+        <button id="mergeBtn">UnirPDF</button>
+        <button id="downloadBtn" disabled>DescargarPDF</button>
+      </div>
+
+      <div id="status" class="status"></div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+  <script src="unir.js"></script>
+</body>
+</html>
