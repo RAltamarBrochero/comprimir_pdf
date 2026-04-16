@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Unir PDF</title>
+  <link rel="stylesheet" href="unir.css">
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <header class="card-header">
+        <h1>Unir PDF</h1>
+        <p>Selecciona tus archivos PDF y únelos en uno solo.</p>
+      </header>
+
+      <div class="upload-area">
+        <label for="pdfFiles" class="file-label">Seleccionar archivos PDF</label>
+        <input type="file" id="pdfFiles" accept="application/pdf" multiple>
+      </div>
+
+      <div id="fileList" class="file-list">
+        <p class="empty">No hay archivos seleccionados.</p>
+      </div>
+
+      <div class="actions">
+        <button id="mergeBtn">UnirPDF</button>
+        <button id="downloadBtn" disabled>DescargarPDF</button>
+      </div>
+
+      <div id="status" class="status"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas@2.11.2/build/canvas.js"></script>
+  <script>
+    // Configurar worker de pdfjs
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+  </script>
+  <script src="unir.js"></script>
+</body>
+</html>
