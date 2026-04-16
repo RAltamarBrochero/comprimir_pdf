@@ -10,7 +10,20 @@ fileInput.addEventListener("change", () => {
   const newFiles = Array.from(fileInput.files);
   if (newFiles.length === 0) return;
 
-  selectedFiles = selectedFiles.concat(newFiles);
+  const validFiles = newFiles.filter(file => {
+    if (!file.type.includes('pdf')) {
+      console.warn(`${file.name} no es un PDF válido`);
+      return false;
+    }
+    return true;
+  });
+
+  if (validFiles.length === 0) {
+    renderStatus("Por favor selecciona solo archivos PDF.", "error");
+    return;
+  }
+
+  selectedFiles = selectedFiles.concat(validFiles);
   fileInput.value = "";
   renderFileList(selectedFiles);
   clearStatus();
@@ -29,27 +42,89 @@ mergeBtn.addEventListener("click", async () => {
     return;
   }
 
-  renderStatus("Procesando archivos, espera por favor...", "success");
+  renderStatus("Procesando archivos (esto puede tardar)...", "success");
   mergeBtn.disabled = true;
 
   try {
-    const mergedPdf = await PDFLib.PDFDocument.create();
+    const { jsPDF } = window.jspdf;
+    const mergedPdf = new jsPDF();
+    let firstPage = true;
+    let totalPages = 0;
 
-    for (const file of files) {
-      const arrayBuffer = await file.arrayBuffer();
-      const uint8Array = new Uint8Array(arrayBuffer);
-      const pdf = await PDFLib.PDFDocument.load(uint8Array, { ignoreEncryption: true });
-      const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
-      copiedPages.forEach((page) => mergedPdf.addPage(page));
+    // Procesar cada PDF
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const uint8Array = new Uint8Array(arrayBuffer);
+        
+        // Cargar PDF con pdfjs
+        const pdf = await pdfjsLib.getDocument({
+          data: uint8Array,
+          cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',
+          cMapPacked: true,
+        }).promise;
+
+        const numPages = pdf.numPages;
+        console.log(`${file.name}: ${numPages} página(s)`);
+
+        // Renderizar cada página
+        for (let pageNum = 1; pageNum <= numPages; pageNum++) {
+          try {
+            const page = await pdf.getPage(pageNum);
+            const viewport = page.getViewport({ scale: 1.5 });
+            
+            // Crear canvas
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            
+            // Renderizar página
+            await page.render({
+              canvasContext: context,
+              viewport: viewport
+            }).promise;
+            
+            // Convertir canvas a imagen
+            const imgData = canvas.toDataURL('image/jpeg', 0.9);
+            const imgWidth = viewport.width / 4;
+            const imgHeight = viewport.height / 4;
+            
+            // Agregar a PDF
+            if (!firstPage) {
+              mergedPdf.addPage([imgWidth, imgHeight]);
+            }
+            mergedPdf.addImage(imgData, 'JPEG', 0, 0, imgWidth, imgHeight);
+            firstPage = false;
+            totalPages++;
+            
+          } catch (pageError) {
+            console.warn(`No se pudo procesar página ${pageNum} de ${file.name}:`, pageError);
+          }
+        }
+
+      } catch (fileError) {
+        console.error(`Error procesando ${file.name}:`, fileError);
+        renderStatus(`⚠️ No se pudo procesar ${file.name}, continuando...`, "error");
+        continue;
+      }
     }
 
-    const mergedPdfBytes = await mergedPdf.save();
-    mergedPdfBlob = new Blob([mergedPdfBytes], { type: "application/pdf" });
+    if (totalPages === 0) {
+      renderStatus("Error: No se pudieron procesar los PDFs. Verifica que sean válidos.", "error");
+      mergeBtn.disabled = false;
+      return;
+    }
+
+    // Guardar PDF
+    mergedPdfBlob = new Blob([mergedPdf.output('arraybuffer')], { type: "application/pdf" });
     downloadBtn.disabled = false;
-    renderStatus(`PDF unido correctamente (${files.length} archivo(s)).`, "success");
+    renderStatus(`✓ PDF unido correctamente (${files.length} archivo(s), ${totalPages} página(s)).`, "success");
   } catch (error) {
-    console.error(error);
-    renderStatus(`Error al unir PDFs: ${error.message || error}`, "error");
+    console.error("Error general:", error);
+    renderStatus(`Error al unir PDFs: ${error.message || "Error desconocido"}`, "error");
   } finally {
     mergeBtn.disabled = false;
   }
@@ -67,7 +142,7 @@ downloadBtn.addEventListener("click", () => {
   anchor.download = "PDF_unido.pdf";
   anchor.click();
   URL.revokeObjectURL(url);
-  renderStatus("Descarga iniciada.", "success");
+  renderStatus("✓ Descarga iniciada.", "success");
 });
 
 function renderFileList(files) {
@@ -115,6 +190,10 @@ fileList.addEventListener("click", (event) => {
   selectedFiles.splice(index, 1);
   renderFileList(selectedFiles);
   clearStatus();
+
+  if (selectedFiles.length === 0) {
+    downloadBtn.disabled = true;
+  }
 });
 
 function escapeHtml(text) {
