@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Unir PDF</title>
-  <link rel="stylesheet" href="unir.css">
+  <title>Comprimir PDF</title>
+  <link rel="stylesheet" href="comp.css">
 </head>
 <body>
   <!-- Imagen inicial del caballo -->
@@ -11,7 +11,7 @@
     <img src="caballo.png" alt="Caballo" class="caballo-image">
     <button id="cerrarCaballo" class="cerrar-caballo">×</button>
     <div class="unir-pdf-link">
-      <span>HAZ CLICK AQUI PARA UNIR EL PDF</span>
+      <span>HAZ CLICK AQUI PARA COMPRIMIR EL PDF</span>
     </div>
   </div>
 
@@ -24,13 +24,13 @@
   <div class="container">
     <div class="card">
       <header class="card-header">
-        <h1>Unir PDF</h1>
-        <p>Selecciona tus archivos PDF y únelos en uno solo.</p>
+        <h1>Comprimir PDF</h1>
+        <p>Selecciona tu archivo PDF y comprímelo para reducir su tamaño.</p>
       </header>
 
       <div class="upload-area">
-        <label for="pdfFiles" class="file-label">Seleccionar archivos PDF</label>
-        <input type="file" id="pdfFiles" accept="application/pdf" multiple>
+        <label for="pdfFiles" class="file-label">Seleccionar archivo PDF</label>
+        <input type="file" id="pdfFiles" accept="application/pdf">
       </div>
 
       <div id="fileList" class="file-list">
@@ -38,7 +38,7 @@
       </div>
 
       <div class="actions">
-        <button id="mergeBtn">UnirPDF</button>
+        <button id="mergeBtn">Comprimir</button>
         <button id="downloadBtn" disabled>DescargarPDF</button>
       </div>
 
@@ -48,11 +48,12 @@
 
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib/dist/pdf-lib.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas@2.11.2/build/canvas.js"></script>
   <script>
     // Configurar worker de pdfjs
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
   </script>
-  <script src="unir.js"></script>
+  <script src="comp.js"></script>
 </body>
 </html>
